@@ -1,36 +1,102 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# TTS For Free Clone
 
-## Getting Started
+Clone open-source của [ttsforfree.com/vi/](https://ttsforfree.com/vi/) — chuyển văn bản thành giọng nói AI miễn phí, hỗ trợ multi-provider.
 
-First, run the development server:
+![Stack](https://img.shields.io/badge/Next.js-14-black) ![TS](https://img.shields.io/badge/TypeScript-5-blue) ![Tailwind](https://img.shields.io/badge/Tailwind-3-38bdf8) ![License](https://img.shields.io/badge/license-MIT-green)
+
+## Tính năng
+
+- **TTS Studio**: dán văn bản → chọn ngôn ngữ/giọng → preview hoặc tải MP3.
+- **Multi-Voice TTS**: tạo hội thoại đa giọng, ghép thành một file MP3 duy nhất.
+- **SRT Dubbing (Beta)**: upload file phụ đề `.srt`, sinh audio từng dòng và ghép.
+- **Lịch sử TTS**: lưu local-storage 7 ngày, phát/tải/xoá lại.
+- **Nhận diện ngôn ngữ tự động** (heuristic không cần API).
+- **Cấu hình giọng**: tốc độ, cao độ (pitch), âm lượng.
+- **Dark mode** tự động theo OS.
+
+## Multi-Provider
+
+| Provider | Cần API key? | Free | Tải MP3 |
+|---|---|---|---|
+| Web Speech (browser) | Không | ✓ | ✗ (chỉ phát) |
+| Google Translate (unofficial) | Không | ✓ | ✓ |
+| Google Cloud TTS | `GOOGLE_TTS_API_KEY` | Có quota miễn phí | ✓ |
+| FPT.AI | `FPT_API_KEY` | Trả phí | ✓ |
+| Viettel AI | `VIETTEL_TTS_TOKEN` | Trả phí | ✓ |
+| VBee | `VBEE_APP_ID` + `VBEE_ACCESS_TOKEN` | Trả phí | ✓ |
+| Zalo AI | `ZALO_API_KEY` | Trả phí | ✓ |
+
+> Mỗi provider được implement trong `app/lib/providers/`. Provider chưa có key sẽ được tự động đánh dấu **disabled** ở UI nhưng code vẫn build/chạy bình thường.
+
+## Yêu cầu
+
+- Node.js ≥ 18.18
+- npm ≥ 9 (hoặc pnpm/yarn)
+
+## Chạy local
 
 ```bash
+git clone https://github.com/hientv2272/tts-clone.git
+cd tts-clone
+cp .env.example .env.local
+# Điền các API key bạn có. Có thể bỏ trống các key chưa có.
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Mở http://localhost:3000.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Deploy
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+### Vercel
 
-## Learn More
+```bash
+npm i -g vercel
+vercel
+```
 
-To learn more about Next.js, take a look at the following resources:
+Sau đó vào dashboard Vercel → **Settings → Environment Variables** và thêm các biến trong `.env.example`.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+### Bất kỳ host hỗ trợ Node.js
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+```bash
+npm run build
+npm run start
+```
 
-## Deploy on Vercel
+## Cấu trúc
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+```
+app/
+├── api/
+│   ├── tts/route.ts            # TTS endpoint chính
+│   ├── multi-voice/route.ts    # Multi-Voice (concat MP3)
+│   ├── srt/route.ts            # SRT dubbing
+│   └── detect-language/route.ts
+├── components/                 # UI components (TSX)
+├── lib/
+│   ├── providers/              # 1 file / provider
+│   ├── history.ts              # Lịch sử (localStorage)
+│   ├── web-speech.ts           # Wrapper Web Speech API
+│   └── cn.ts
+├── data/voices.ts              # Catalog giọng đọc
+├── layout.tsx
+├── page.tsx
+├── robots.ts
+└── sitemap.ts
+```
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Thêm provider mới
+
+1. Tạo `app/lib/providers/<name>.ts` thực thi `TTSProvider` interface.
+2. Thêm voice catalog vào `app/data/voices.ts`.
+3. Đăng ký vào `app/lib/providers/registry.ts`.
+
+## Tham khảo
+
+- Cảm hứng: <https://ttsforfree.com/vi/>
+- API docs: [Google Cloud TTS](https://cloud.google.com/text-to-speech/docs), [FPT.AI](https://docs.fpt.ai/docs/api/tts/overview/), [Viettel AI](https://viettelgroup.ai/document/tts), [VBee](https://developers.vbee.vn/), [Zalo AI](https://zalo.ai/products/tts).
+
+## License
+
+MIT
